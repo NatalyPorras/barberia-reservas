@@ -1,0 +1,28 @@
+{
+  "name": "barberia-reservas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sistema de reservas con panel para Barbería Filo",
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,green \"npm run dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build -w api && npm run build -w web",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db": "npm run db -w api --",
+    "db:local": "npm run db -w api -- dev -d -n barberia-filo"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.2",
+    "prettier-plugin-tailwindcss": "^0.8.1"
+  }
+}

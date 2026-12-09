@@ -1,0 +1,12 @@
+// Modelo de datos de Barbería Filo. Las tablas llegan en la parte 2.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

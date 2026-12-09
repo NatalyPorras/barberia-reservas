@@ -18,7 +18,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db": "npm run db -w api --",
-    "db:local": "npm run db -w api -- dev -d -n barberia-filo"
+    "db:local": "npm run db -w api -- dev -d -n barberia-filo",
+    "db:migrate": "npm run db -w api -- migrate dev",
+    "db:seed": "npm run db -w api -- db seed",
+    "db:reset": "npm run db -w api -- migrate reset --force && npm run db:seed"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",

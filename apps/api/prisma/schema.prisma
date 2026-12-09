@@ -1,4 +1,5 @@
-// Modelo de datos de Barbería Filo. Las tablas llegan en la parte 2.
+// Modelo de datos de Barbería Filo.
+// Las fechas se guardan en UTC; la hora del negocio es la de Lima (America/Lima).
 
 generator client {
   provider            = "prisma-client"
@@ -9,4 +10,104 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  ADMIN // todo el panel
+  STAFF // su propia agenda
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  DONE
+  NO_SHOW
+}
+
+// Persona que entra al panel.
+model User {
+  id           String        @id @default(uuid(7))
+  name         String
+  email        String        @unique // siempre en minúsculas
+  passwordHash String
+  role         Role          @default(STAFF)
+  professional Professional?
+  createdAt    DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @db.Timestamptz(3)
+}
+
+// Barbero o barbera que atiende citas.
+model Professional {
+  id           String         @id @default(uuid(7))
+  name         String
+  photoUrl     String?
+  bio          String?
+  active       Boolean        @default(true)
+  userId       String?        @unique
+  user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  workingHours WorkingHours[]
+  timeOff      TimeOff[]
+  bookings     Booking[]
+  createdAt    DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime       @updatedAt @db.Timestamptz(3)
+}
+
+model Service {
+  id              String    @id @default(uuid(7))
+  name            String
+  description     String?
+  durationMinutes Int
+  priceCents      Int // en céntimos de sol: 3500 = S/ 35.00
+  active          Boolean   @default(true)
+  bookings        Booking[]
+  createdAt       DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @db.Timestamptz(3)
+}
+
+// Un tramo de atención semanal. Un día puede tener varios (mañana y tarde).
+model WorkingHours {
+  id             String       @id @default(uuid(7))
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  dayOfWeek      Int // 0 = domingo … 6 = sábado
+  startMinute    Int // minutos desde medianoche, hora de Lima: 600 = 10:00
+  endMinute      Int
+
+  @@index([professionalId, dayOfWeek])
+}
+
+// Días libres, vacaciones o permisos de unas horas.
+model TimeOff {
+  id             String       @id @default(uuid(7))
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  startsAt       DateTime     @db.Timestamptz(3)
+  endsAt         DateTime     @db.Timestamptz(3)
+  reason         String?
+
+  @@index([professionalId, startsAt])
+}
+
+model Booking {
+  id             String        @id @default(uuid(7))
+  serviceId      String
+  service        Service       @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  professionalId String
+  professional   Professional  @relation(fields: [professionalId], references: [id], onDelete: Restrict)
+  clientName     String
+  clientPhone    String
+  clientEmail    String
+  startsAt       DateTime      @db.Timestamptz(3)
+  endsAt         DateTime      @db.Timestamptz(3)
+  // Precio al momento de reservar, para que un cambio de tarifa no altere el historial.
+  priceCents     Int
+  status         BookingStatus @default(CONFIRMED)
+  // Va en el enlace del correo para que el cliente cancele sin iniciar sesión.
+  cancelToken    String        @unique
+  cancelledAt    DateTime?     @db.Timestamptz(3)
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([professionalId, startsAt])
+  @@index([startsAt])
 }

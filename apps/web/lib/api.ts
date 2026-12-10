@@ -24,6 +24,13 @@ export interface Horario {
   professionalIds: string[];
 }
 
+export interface Disponibilidad {
+  date: string;
+  serviceId: string;
+  durationMinutes: number;
+  slots: Horario[];
+}
+
 export interface DisponibilidadDias {
   serviceId: string;
   durationMinutes: number;

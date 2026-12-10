@@ -2,8 +2,7 @@
 
 import { ArrowLeft, Clock, Users } from "lucide-react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { use, useEffect, useRef, useState } from "react";
 import type { CitaPublica, Horario, Profesional, Servicio } from "@/lib/api";
 import { duracion, precioCorto } from "@/lib/formato";
 import { Confirmacion } from "./confirmacion";
@@ -32,17 +31,18 @@ export interface Eleccion {
 export function FlujoReserva({
   servicios,
   profesionales,
+  parametros,
 }: {
   servicios: Servicio[];
   profesionales: Profesional[];
+  /** ?servicio= y ?profesional= de la dirección. */
+  parametros: Promise<Record<string, string | string[] | undefined>>;
 }) {
   // Desde la portada se puede llegar con el servicio o el barbero ya elegidos.
-  const params = useSearchParams();
-  const servicioInicial = servicios.find(
-    (s) => s.id === params.get("servicio"),
-  );
+  const params = use(parametros);
+  const servicioInicial = servicios.find((s) => s.id === params.servicio);
   const profesionalInicial = profesionales.find(
-    (p) => p.id === params.get("profesional"),
+    (p) => p.id === params.profesional,
   );
 
   const [servicioId, setServicioId] = useState(servicioInicial?.id ?? null);
@@ -204,6 +204,8 @@ export function FlujoReserva({
                       {p.photoUrl && (
                         <Image
                           src={p.photoUrl}
+                          // Fotos de otros sitios se muestran tal cual, sin optimizar.
+                          unoptimized={!p.photoUrl.startsWith("/")}
                           alt=""
                           fill
                           sizes="56px"

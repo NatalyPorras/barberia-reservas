@@ -12,7 +12,9 @@ export const metadata: Metadata = {
   openGraph: { url: "/reservar" },
 };
 
-export default async function Reservar() {
+export default async function Reservar({
+  searchParams,
+}: PageProps<"/reservar">) {
   const catalogo = await obtenerCatalogo();
 
   return (
@@ -23,6 +25,7 @@ export default async function Reservar() {
           <FlujoReserva
             servicios={catalogo.servicios}
             profesionales={catalogo.profesionales}
+            parametros={searchParams}
           />
         </Suspense>
       ) : (

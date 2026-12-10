@@ -51,6 +51,19 @@ npm run dev        # API en http://localhost:4000 y web en http://localhost:3000
 
 La web llama a la API en `NEXT_PUBLIC_API_URL`. Si el puerto 3000 está ocupado, `npm run dev -w web -- --port 3300` y agrega ese origen a `WEB_URL` (separado por coma) para que la API lo acepte.
 
+### Panel (`/panel`)
+
+| Página               | Quién                             | Qué hay                                                                                                     |
+| -------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `/panel/entrar`      | Todos                             | Inicio de sesión, con botones para las cuentas de prueba                                                    |
+| `/panel`             | Todos                             | Resumen: citas de hoy, ingreso estimado de la semana, servicio más pedido, inasistencias y lo que sigue hoy |
+| `/panel/agenda`      | Todos                             | Agenda por día (todo el equipo) o por semana (un profesional). Crear, mover, cancelar y marcar citas        |
+| `/panel/servicios`   | Administración                    | Crear, editar, activar o desactivar y borrar servicios                                                      |
+| `/panel/equipo`      | Administración                    | Perfiles del equipo                                                                                         |
+| `/panel/equipo/[id]` | Administración o el mismo barbero | Horario semanal por tramos y días libres; avisa si un día libre choca con citas                             |
+
+El navegador inicia sesión directo con la API (así el límite de intentos cuenta por persona) y el token queda en una cookie `httpOnly` de la web; desde ahí las páginas y las Server Actions llaman a la API. Un barbero solo ve y gestiona lo suyo: la API lo exige y el panel oculta lo demás.
+
 ## API
 
 Todas las fechas de calendario son días de Lima (`AAAA-MM-DD`); los instantes van en ISO 8601. Las rutas del panel piden el token de `POST /auth/login` en la cabecera `Authorization: Bearer <token>`.
@@ -81,9 +94,9 @@ La API usa el primer proveedor que encuentre en el `.env`: Resend (`RESEND_API_K
 
 Los crea el seed, con la contraseña de `SEED_PASSWORD` (por defecto `filo-demo-2026`):
 
-| Correo                  | Rol                           |
-| ----------------------- | ----------------------------- |
-| `admin@barberiafilo.pe` | Administración: todo el panel |
-| `diego@barberiafilo.pe` | Barbero: su propia agenda     |
+| Correo                  | Rol                                  |
+| ----------------------- | ------------------------------------ |
+| `admin@barberiafilo.pe` | Administración: todo el panel        |
+| `diego@barberiafilo.pe` | Barbero: su agenda y sus días libres |
 
 Las citas del seed se calculan desde el día en que se corre, así que la agenda siempre muestra la semana actual.

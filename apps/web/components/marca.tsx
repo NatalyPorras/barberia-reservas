@@ -2,10 +2,16 @@ import { cn } from "cn";
 import Link from "next/link";
 
 /** Logo: una navaja estilizada y el nombre. */
-export function Marca({ className }: { className?: string }) {
+export function Marca({
+  className,
+  href = "/",
+}: {
+  className?: string;
+  href?: string;
+}) {
   return (
     <Link
-      href="/"
+      href={href}
       className={cn(
         "inline-flex min-h-11 items-center gap-2 font-heading text-xl font-semibold tracking-tight",
         className,

@@ -165,6 +165,8 @@ export default async function Inicio() {
                     {persona.photoUrl && (
                       <Image
                         src={persona.photoUrl}
+                        // Fotos de otros sitios se muestran tal cual, sin optimizar.
+                        unoptimized={!persona.photoUrl.startsWith("/")}
                         alt={`Retrato de ${persona.name}`}
                         fill
                         sizes="(min-width: 640px) 33vw, 100vw"

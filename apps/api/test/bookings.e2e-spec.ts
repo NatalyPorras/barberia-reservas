@@ -16,6 +16,7 @@ import { createTestApp } from "./create-app.js";
 // con horario de 10:00 a 12:00 dentro de una semana, y los borra al final.
 describe("Reservas (e2e)", () => {
   let app: INestApplication<App>;
+  let sentMail: Awaited<ReturnType<typeof createTestApp>>["sentMail"];
   let prisma: PrismaService;
   let serviceId: string;
   let professionalId: string;
@@ -37,7 +38,7 @@ describe("Reservas (e2e)", () => {
   };
 
   beforeAll(async () => {
-    app = await createTestApp();
+    ({ app, sentMail } = await createTestApp());
     prisma = app.get(PrismaService);
     const service = await prisma.service.create({
       data: {
@@ -108,6 +109,16 @@ describe("Reservas (e2e)", () => {
       service: { priceCents: 3000 },
     });
     expect(created.cancelToken).toMatch(/^[\w-]{32}$/);
+
+    // Un solo correo de confirmación, con el enlace para cancelar.
+    await vi.waitFor(() => expect(sentMail).toHaveBeenCalledTimes(1));
+    const [mail] = sentMail.mock.calls[0];
+    expect(mail.to).toBe("prueba@example.com");
+    expect(mail.subject).toBe("Tu cita en Barbería Filo está confirmada");
+    expect(mail.text).toContain(
+      `http://localhost:3000/cancelar/${created.cancelToken}`,
+    );
+    expect(mail.html).toContain(`/cancelar/${created.cancelToken}`);
 
     const rejected = responses.find((r) => r.status === 409)!.body as {
       message: string;

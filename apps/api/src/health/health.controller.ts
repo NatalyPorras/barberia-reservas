@@ -1,7 +1,9 @@
 import { Controller, Get, ServiceUnavailableException } from "@nestjs/common";
+import { Public } from "../auth/auth.decorators.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 
 // Sirve al hosting para saber si la API está viva y llega a la base de datos.
+@Public()
 @Controller("health")
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}

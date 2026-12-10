@@ -1,5 +1,6 @@
 import { Controller, Get, Query } from "@nestjs/common";
 import { z } from "zod";
+import { Public } from "../auth/auth.decorators.js";
 import { isValidDate } from "../common/business-time.js";
 import { AvailabilityService } from "./availability.service.js";
 
@@ -15,6 +16,7 @@ const availabilityQuery = z.object({
     .refine(isValidDate, "La fecha debe tener el formato AAAA-MM-DD."),
 });
 
+@Public()
 @Controller("availability")
 export class AvailabilityController {
   constructor(private readonly availability: AvailabilityService) {}

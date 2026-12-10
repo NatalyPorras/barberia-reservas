@@ -16,6 +16,17 @@ import {
   MIN_NOTICE_MINUTES,
 } from "./slots.js";
 
+export interface SlotsOptions {
+  professionalId: string;
+  date: string;
+  durationMinutes: number;
+  /** Cita que se está moviendo: no cuenta como ocupada. */
+  excludeBookingId?: string;
+  /** El panel puede reservar sin anticipación (por ejemplo, alguien que llega sin cita). */
+  minNoticeMinutes?: number;
+  now?: Date;
+}
+
 export interface AvailabilityQuery {
   serviceId: string;
   /** Sin profesional = "cualquiera". */
@@ -44,10 +55,14 @@ export class AvailabilityService {
    */
   async slotsForProfessional(
     db: Db,
-    professionalId: string,
-    date: string,
-    durationMinutes: number,
-    now = new Date(),
+    {
+      professionalId,
+      date,
+      durationMinutes,
+      excludeBookingId,
+      minNoticeMinutes = MIN_NOTICE_MINUTES,
+      now = new Date(),
+    }: SlotsOptions,
   ) {
     const day = this.dayBounds(date);
     const workingHours = await db.workingHours.findMany({
@@ -65,6 +80,8 @@ export class AvailabilityService {
       where: {
         professionalId,
         status: { not: BookingStatus.CANCELLED },
+        // Al mover una cita, ella misma no ocupa el horario.
+        ...(excludeBookingId && { id: { not: excludeBookingId } }),
         ...crosses,
       },
       select: { startsAt: true, endsAt: true },
@@ -78,7 +95,7 @@ export class AvailabilityService {
         start: b.startsAt,
         end: b.endsAt,
       })),
-      notBefore: new Date(now.getTime() + MIN_NOTICE_MINUTES * 60_000),
+      notBefore: new Date(now.getTime() + minNoticeMinutes * 60_000),
     });
   }
 
@@ -106,12 +123,11 @@ export class AvailabilityService {
     const byStart = new Map<number, string[]>();
     if (this.isBookableDate(date)) {
       for (const { id } of professionals) {
-        const slots = await this.slotsForProfessional(
-          this.prisma,
-          id,
+        const slots = await this.slotsForProfessional(this.prisma, {
+          professionalId: id,
           date,
-          service.durationMinutes,
-        );
+          durationMinutes: service.durationMinutes,
+        });
         for (const slot of slots) {
           const ids = byStart.get(slot.getTime()) ?? [];
           ids.push(id);

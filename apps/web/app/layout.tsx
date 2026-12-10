@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Geist } from "next/font/google";
+import { OPEN_GRAPH } from "@/lib/metadatos";
 import { NEGOCIO, URL_SITIO } from "@/lib/negocio";
 import "./globals.css";
 
@@ -21,13 +22,10 @@ export const metadata: Metadata = {
     template: `%s · ${NEGOCIO.nombre}`,
   },
   description: NEGOCIO.descripcion,
-  alternates: { canonical: "/" },
-  openGraph: {
-    url: "/",
-    siteName: NEGOCIO.nombre,
-    locale: "es_PE",
-    type: "website",
-  },
+  // Sin canonical ni og:url aquí: cada página pública pone los suyos, y las
+  // privadas (panel, cancelar) no deben decir que son la portada.
+  openGraph: OPEN_GRAPH,
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {

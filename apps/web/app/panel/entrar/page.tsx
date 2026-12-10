@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Suspense } from "react";
 import { FormularioEntrar } from "@/components/panel/formulario-entrar";
 import { Marca } from "@/components/marca";
 
@@ -15,9 +14,7 @@ export default function Entrar() {
         <p className="mt-1 text-sm text-muted-foreground">
           Agenda, citas, servicios y horarios.
         </p>
-        <Suspense>
-          <FormularioEntrar />
-        </Suspense>
+        <FormularioEntrar />
       </div>
       <Link
         href="/"

@@ -86,6 +86,18 @@ Todas las fechas de calendario son días de Lima (`AAAA-MM-DD`); los instantes v
 
 Un barbero (rol STAFF) solo ve y cambia su propia agenda.
 
+## Calidad
+
+Lighthouse en modo celular, sobre el build de producción:
+
+| Página          | Rendimiento | Accesibilidad | Buenas prácticas | SEO |
+| --------------- | ----------- | ------------- | ---------------- | --- |
+| `/`             | 97          | 100           | 100              | 100 |
+| `/reservar`     | 93          | 100           | 100              | 100 |
+| `/panel/entrar` | 99          | 100           | 100              | —   |
+
+El panel y `/cancelar` llevan `noindex` a propósito, por eso no cuentan en SEO. Una reserva desde el celular son 6 toques y 3 campos (nombre, celular y correo, con autocompletado); la app solo espera unos 150 ms por los horarios y otro tanto al confirmar.
+
 ## Correo
 
 La API usa el primer proveedor que encuentre en el `.env`: Resend (`RESEND_API_KEY`) o SMTP (`SMTP_HOST`, por ejemplo Gmail con una contraseña de aplicación). Sin ninguno, los correos se muestran en la consola de la API, con el enlace para cancelar.

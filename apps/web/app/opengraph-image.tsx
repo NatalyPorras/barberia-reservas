@@ -1,13 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { ALT_IMAGEN_OG } from "@/lib/metadatos";
 import { NEGOCIO } from "@/lib/negocio";
 
 // Imagen que se ve al compartir la web en WhatsApp o redes.
 // Se genera una sola vez al compilar.
 
-export const alt =
-  "Barbería Filo: un barbero atiende a un cliente. Reserva tu corte en Barranco en menos de un minuto.";
+export const alt = ALT_IMAGEN_OG;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 

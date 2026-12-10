@@ -1,12 +1,19 @@
 import { ArrowRight, Clock, MapPin, MessageCircle } from "lucide-react";
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { obtenerCatalogo } from "@/lib/catalogo";
 import { duracion, precioCorto } from "@/lib/formato";
+import { OPEN_GRAPH } from "@/lib/metadatos";
 import { NEGOCIO, URL_SITIO } from "@/lib/negocio";
 import fotoLocal from "@/public/fotos/local.jpg";
 import fotoPortada from "@/public/fotos/portada.jpg";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+  openGraph: { ...OPEN_GRAPH, url: "/" },
+};
 
 export default async function Inicio() {
   const catalogo = await obtenerCatalogo();
@@ -264,7 +271,7 @@ export default async function Inicio() {
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-4 py-14 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div>
             <h2 className="text-3xl font-semibold">¿Te toca corte?</h2>
-            <p className="mt-2 text-primary-foreground/85">
+            <p className="mt-2 text-primary-foreground/95">
               Mira los horarios libres de hoy y de los próximos días.
             </p>
           </div>

@@ -1,8 +1,7 @@
 "use client";
 
 import { LoaderCircle } from "lucide-react";
-import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { abrirSesion } from "@/app/panel/acciones";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,16 +15,28 @@ const DEMO = [
 ];
 const CLAVE_DEMO = "filo-demo-2026";
 
+/**
+ * Los parámetros se leen en el navegador, no al renderizar: así el formulario
+ * entero va en el HTML inicial y la tarjeta no salta al cargar.
+ */
+const leerParametros = () => window.location.search;
+const sinParametros = () => "";
+const nadaQueEscuchar = () => () => {};
+
 export function FormularioEntrar() {
-  const params = useSearchParams();
+  const busqueda = useSyncExternalStore(
+    nadaQueEscuchar,
+    leerParametros,
+    sinParametros,
+  );
+  const vencida = new URLSearchParams(busqueda).has("vencida");
   const [email, setEmail] = useState("");
   const [clave, setClave] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [error, setError] = useState<string | null>(
-    params.get("vencida")
-      ? "Tu sesión venció. Vuelve a entrar para seguir."
-      : null,
-  );
+  const [error, setError] = useState<string | null>(null);
+  const aviso =
+    error ??
+    (vencida ? "Tu sesión venció. Vuelve a entrar para seguir." : null);
 
   const entrar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,10 +47,8 @@ export function FormularioEntrar() {
         "/auth/login",
         { method: "POST", body: JSON.stringify({ email, password: clave }) },
       );
-      const resultado = await abrirSesion(
-        accessToken,
-        params.get("volver") ?? undefined,
-      );
+      const volver = new URLSearchParams(busqueda).get("volver");
+      const resultado = await abrirSesion(accessToken, volver ?? undefined);
       // Si todo va bien, abrirSesion redirige y no vuelve aquí.
       if (resultado && !resultado.ok) setError(resultado.error);
     } catch (e) {
@@ -80,12 +89,12 @@ export function FormularioEntrar() {
             onChange={(e) => setClave(e.target.value)}
           />
         </div>
-        {error && (
+        {aviso && (
           <p
             role="alert"
             className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive"
           >
-            {error}
+            {aviso}
           </p>
         )}
         <Button type="submit" size="lg" disabled={enviando}>

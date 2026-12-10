@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FlujoReserva } from "@/components/reserva/flujo-reserva";
 import { obtenerCatalogo } from "@/lib/catalogo";
+import { OPEN_GRAPH } from "@/lib/metadatos";
 import { NEGOCIO } from "@/lib/negocio";
 
 export const metadata: Metadata = {
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   description:
     "Elige servicio, barbero y horario en Barbería Filo. Ves solo los horarios libres y confirmas en menos de un minuto.",
   alternates: { canonical: "/reservar" },
-  openGraph: { url: "/reservar" },
+  openGraph: { ...OPEN_GRAPH, url: "/reservar" },
 };
 
 export default async function Reservar({

@@ -26,3 +26,11 @@ const longDate = new Intl.DateTimeFormat("es-PE", {
 export function formatLongDate(instant: Date) {
   return longDate.format(instant);
 }
+
+/** Orígenes de la web en WEB_URL (separados por coma), sin espacios ni "/" final. */
+export function webOrigins(value = "http://localhost:3000") {
+  return value
+    .split(",")
+    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+}

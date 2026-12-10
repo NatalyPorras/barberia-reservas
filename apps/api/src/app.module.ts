@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_GUARD } from "@nestjs/core";
 import { JwtModule } from "@nestjs/jwt";
+import { ScheduleModule } from "@nestjs/schedule";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import { AuthController, AuthService } from "./auth/auth.controller.js";
 import { AuthGuard } from "./auth/auth.guard.js";
@@ -15,6 +16,7 @@ import {
   DashboardController,
   DashboardService,
 } from "./dashboard/dashboard.controller.js";
+import { DemoResetService } from "./demo/demo-reset.service.js";
 import { HealthController } from "./health/health.controller.js";
 import { MailService } from "./mail/mail.service.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
@@ -27,6 +29,8 @@ import { PrismaModule } from "./prisma/prisma.module.js";
       envFilePath: [".env", "../../.env"],
     }),
     PrismaModule,
+    // Tareas programadas: el reinicio diario de la demo.
+    ScheduleModule.forRoot(),
     JwtModule.registerAsync({
       global: true,
       inject: [ConfigService],
@@ -61,6 +65,7 @@ import { PrismaModule } from "./prisma/prisma.module.js";
     BookingsService,
     DashboardService,
     MailService,
+    DemoResetService,
   ],
 })
 export class AppModule {}

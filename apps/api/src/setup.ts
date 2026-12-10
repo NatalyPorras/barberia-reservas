@@ -5,6 +5,7 @@ import {
 import { ConfigService } from "@nestjs/config";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { z } from "zod";
+import { webOrigins } from "./common/business.js";
 
 // Mensajes de validación en español cuando un campo no trae uno propio.
 z.config(z.locales.es());
@@ -22,7 +23,7 @@ export function configureApp<T extends INestApplication>(app: T) {
 
   // Solo la web puede llamar a la API desde el navegador.
   app.enableCors({
-    origin: config.get<string>("WEB_URL", "http://localhost:3000").split(","),
+    origin: webOrigins(config.get<string>("WEB_URL")),
   });
   app.enableShutdownHooks();
   return app;

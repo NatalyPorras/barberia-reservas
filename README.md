@@ -1,17 +1,58 @@
 # Barbería Filo · Reservas
 
-Sistema de citas para una barbería: el cliente reserva desde el celular y el negocio gestiona la agenda desde un panel.
+Sistema de citas para una barbería: el cliente reserva desde el celular en menos de un minuto, sin crear cuenta, y el negocio maneja agenda, equipo y servicios desde un panel. Barbería Filo es un negocio inventado.
 
-> En construcción. La especificación completa está en [docs/especificacion.md](docs/especificacion.md).
+## Demo
 
-## Estructura
+- Web: _se publica en la parte 8_
+- Panel: _se publica en la parte 8_ · entra con un clic desde los botones de prueba
 
-```text
-apps/
-  web/   Next.js 16: reserva pública y panel
-  api/   NestJS 12 + Prisma 7 + PostgreSQL
-docs/    especificación
-```
+| Usuario                 | Contraseña       | Qué ve                               |
+| ----------------------- | ---------------- | ------------------------------------ |
+| `admin@barberiafilo.pe` | `filo-demo-2026` | Administración: todo el panel        |
+| `diego@barberiafilo.pe` | `filo-demo-2026` | Barbero: su agenda y sus días libres |
+
+Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que puedes reservar, mover y cancelar sin miedo.
+
+## Capturas
+
+![Portada en escritorio](docs/capturas/escritorio-portada.jpg)
+
+| Reserva en el celular                                                                                   | Agenda del panel                                                          |
+| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| <img src="docs/capturas/celular-reserva.png" alt="Paso de elegir día y hora en el celular" width="300"> | ![Agenda del día con todo el equipo](docs/capturas/escritorio-agenda.png) |
+
+## Qué hace
+
+**Para el cliente**, sin cuenta:
+
+- Elige servicio (con precio y duración), barbero o «cualquiera disponible», y ve solo los horarios libres de los próximos 14 días.
+- Deja nombre, celular y correo; recibe la confirmación con un enlace para cancelar y un botón para agregarla a su calendario.
+
+**Para el negocio**, en `/panel`:
+
+- Agenda del día (todo el equipo) y de la semana, con horario de atención, días libres y la hora actual.
+- Crear citas por teléfono, moverlas, cancelarlas y marcarlas como atendidas o «no vino». El cliente recibe un correo en cada cambio.
+- Servicios, perfiles del equipo, horario semanal por tramos y días libres (avisa si chocan con citas).
+- Resumen: citas de hoy, ingreso estimado de la semana, servicio más pedido e inasistencias.
+- Roles: administración ve todo; cada barbero, solo lo suyo.
+
+**Reglas que cuida el backend:**
+
+- La disponibilidad sale del horario, los días libres, las citas y la duración del servicio, en bloques de 15 minutos, en hora de Lima.
+- Dos reservas no pueden chocar: se validan en una transacción y, además, PostgreSQL lo impide con una restricción de exclusión sobre el rango de tiempo de cada profesional. Ver [Probar los choques](#probar-los-choques).
+- Límite de peticiones por persona: 5 intentos de inicio de sesión y 10 reservas por minuto.
+
+## Tecnologías
+
+| Parte   | Qué se usa                                                                                         |
+| ------- | -------------------------------------------------------------------------------------------------- |
+| Web     | Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, lucide |
+| Forms   | react-hook-form + zod                                                                              |
+| API     | NestJS 12, Prisma 7, PostgreSQL, JWT con roles, @nestjs/throttler y @nestjs/schedule               |
+| Correo  | Resend o SMTP (Nodemailer)                                                                         |
+| Pruebas | Vitest: unitarias de disponibilidad y hora de Lima, e2e contra la base real                        |
+| Hosting | Web en Vercel; API (Docker) y PostgreSQL en Railway                                                |
 
 ## Cómo correrlo en local
 
@@ -40,6 +81,28 @@ npm run dev        # API en http://localhost:4000 y web en http://localhost:3000
 | `npm run db:seed`         | Borra los datos y carga los de ejemplo                                     |
 | `npm run db:reset`        | Borra la base, aplica las migraciones y corre el seed                      |
 | `npm run db -- <comando>` | Cualquier comando de Prisma, por ejemplo `npm run db -- studio`            |
+
+## Publicación
+
+**API y base de datos (Railway).** Un proyecto con PostgreSQL y un servicio desde este repositorio, con la variable `RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile`. La imagen compila la API y, al arrancar, aplica las migraciones pendientes. Variables del servicio:
+
+| Variable                                  | Valor                                                                     |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| `DATABASE_URL`                            | La de PostgreSQL en Railway (`${{Postgres.DATABASE_URL}}`)                |
+| `JWT_SECRET`                              | Una cadena larga y aleatoria (ver `.env.example`)                         |
+| `WEB_URL`                                 | La dirección de la web en Vercel                                          |
+| `DEMO_RESET`                              | `true`: carga los datos de ejemplo si la base está vacía y cada madrugada |
+| `MAIL_FROM` y `RESEND_API_KEY` o `SMTP_*` | El proveedor de correo                                                    |
+
+**Web (Vercel).** Importa el repositorio con `apps/web` como carpeta raíz y define `NEXT_PUBLIC_API_URL` (la API) y `NEXT_PUBLIC_SITE_URL` (la dirección pública de la web, para los enlaces y Open Graph).
+
+### Probar los choques
+
+Los tests e2e usan la base local, que atiende una conexión a la vez. Contra la API publicada (PostgreSQL real, varias conexiones) este script manda 8 reservas al mismo tiempo para el mismo horario, revisa que entre una sola y la cancela:
+
+```bash
+npm run probar:choques -w api -- https://tu-api.up.railway.app
+```
 
 ## Web
 

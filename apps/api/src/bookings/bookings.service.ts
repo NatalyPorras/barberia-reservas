@@ -10,6 +10,7 @@ import type { AuthUser } from "../auth/auth.decorators.js";
 import { assertCanManage, scopeProfessional } from "../auth/permissions.js";
 import { AvailabilityService } from "../availability/availability.service.js";
 import { SLOT_STEP_MINUTES } from "../availability/slots.js";
+import { webOrigins } from "../common/business.js";
 import { formatMinute, utcToZoned } from "../common/business-time.js";
 import { BookingStatus, type Prisma } from "../generated/prisma/client.js";
 import { bookingEmail, type BookingEmailKind } from "../mail/booking-emails.js";
@@ -91,10 +92,7 @@ export class BookingsService {
     private readonly mail: MailService,
     config: ConfigService,
   ) {
-    this.webUrl = config
-      .get<string>("WEB_URL", "http://localhost:3000")
-      .split(",")[0]
-      .replace(/\/$/, "");
+    this.webUrl = webOrigins(config.get<string>("WEB_URL"))[0];
   }
 
   // ---------- Crear ----------

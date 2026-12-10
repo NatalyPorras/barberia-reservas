@@ -1,15 +1,20 @@
 import { Injectable, Logger, OnApplicationBootstrap } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Cron } from "@nestjs/schedule";
-import { BUSINESS_TIME_ZONE } from "../common/business-time.js";
+import {
+  BUSINESS_TIME_ZONE,
+  todayInZone,
+  utcToZoned,
+} from "../common/business-time.js";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { loadDemoData } from "./demo-data.js";
 
 /**
  * En la demo publicada (DEMO_RESET=true) los datos vuelven a los de ejemplo
  * cada madrugada: las citas siempre caen en la semana actual y se borra lo
- * que hayan cambiado las visitas. Si la base está vacía al arrancar (primer
- * despliegue), los carga de una vez.
+ * que hayan cambiado las visitas. Al arrancar también los carga si la base
+ * está vacía (primer despliegue) o si son de otro día: un servidor que estuvo
+ * dormido a las 4:00 no corrió el reinicio.
  */
 @Injectable()
 export class DemoResetService implements OnApplicationBootstrap {
@@ -25,8 +30,16 @@ export class DemoResetService implements OnApplicationBootstrap {
   }
 
   async onApplicationBootstrap() {
-    if (this.enabled && (await this.prisma.user.count()) === 0) {
+    if (!this.enabled) return;
+    // Cada carga vuelve a crear los usuarios: su fecha dice cuándo fue la última.
+    const last = await this.prisma.user.findFirst({
+      orderBy: { createdAt: "desc" },
+      select: { createdAt: true },
+    });
+    if (!last) {
       await this.reset("base vacía al arrancar");
+    } else if (utcToZoned(last.createdAt).date < todayInZone()) {
+      await this.reset("datos de otro día al arrancar");
     }
   }
 

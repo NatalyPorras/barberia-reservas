@@ -86,13 +86,13 @@ npm run dev        # API en http://localhost:4000 y web en http://localhost:3000
 
 **API y base de datos (Railway).** Un proyecto con PostgreSQL y un servicio desde este repositorio, con la variable `RAILWAY_DOCKERFILE_PATH=apps/api/Dockerfile`. La imagen compila la API y, al arrancar, aplica las migraciones pendientes. Variables del servicio:
 
-| Variable                                  | Valor                                                                     |
-| ----------------------------------------- | ------------------------------------------------------------------------- |
-| `DATABASE_URL`                            | La de PostgreSQL en Railway (`${{Postgres.DATABASE_URL}}`)                |
-| `JWT_SECRET`                              | Una cadena larga y aleatoria (ver `.env.example`)                         |
-| `WEB_URL`                                 | La dirección de la web en Vercel                                          |
-| `DEMO_RESET`                              | `true`: carga los datos de ejemplo si la base está vacía y cada madrugada |
-| `MAIL_FROM` y `RESEND_API_KEY` o `SMTP_*` | El proveedor de correo                                                    |
+| Variable                                  | Valor                                                                                                              |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                            | La de PostgreSQL en Railway (`${{Postgres.DATABASE_URL}}`)                                                         |
+| `JWT_SECRET`                              | Una cadena larga y aleatoria (ver `.env.example`)                                                                  |
+| `WEB_URL`                                 | La dirección de la web en Vercel                                                                                   |
+| `DEMO_RESET`                              | `true`: carga los datos de ejemplo cada madrugada y al arrancar, si la base está vacía o los datos son de otro día |
+| `MAIL_FROM` y `RESEND_API_KEY` o `SMTP_*` | El proveedor de correo                                                                                             |
 
 **Web (Vercel).** Importa el repositorio con `apps/web` como carpeta raíz y define `NEXT_PUBLIC_API_URL` (la API) y `NEXT_PUBLIC_SITE_URL` (la dirección pública de la web, para los enlaces y Open Graph).
 
@@ -164,6 +164,8 @@ El panel y `/cancelar` llevan `noindex` a propósito, por eso no cuentan en SEO.
 ## Correo
 
 La API usa el primer proveedor que encuentre en el `.env`: Resend (`RESEND_API_KEY`) o SMTP (`SMTP_HOST`, por ejemplo Gmail con una contraseña de aplicación). Sin ninguno, los correos se muestran en la consola de la API, con el enlace para cancelar.
+
+En Railway, SMTP solo funciona desde el plan Pro; en los demás planes, usa Resend (va por HTTPS). Resend necesita un dominio verificado para escribirle a cualquier correo; sin dominio, solo le llega al dueño de la cuenta.
 
 ## Usuarios de prueba del panel
 

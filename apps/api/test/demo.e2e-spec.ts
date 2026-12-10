@@ -1,4 +1,5 @@
 import type { INestApplication } from "@nestjs/common";
+import type { ConfigService } from "@nestjs/config";
 import request from "supertest";
 import type { App } from "supertest/types.js";
 import { DemoResetService } from "../src/demo/demo-reset.service.js";
@@ -54,6 +55,25 @@ describe("Reinicio de la demo (e2e)", () => {
     });
     await app.get(DemoResetService).reset("prueba");
     expect(await snapshot()).toEqual(antes);
+  });
+
+  it("al arrancar, recarga solo si los datos son de otro día", async () => {
+    // Como en la demo publicada, con DEMO_RESET=true.
+    const demo = new DemoResetService(prisma, {
+      get: (key: string, fallback?: string) =>
+        key === "DEMO_RESET" ? "true" : fallback,
+    } as ConfigService);
+    const reset = vi.spyOn(demo, "reset");
+
+    await demo.onApplicationBootstrap();
+    expect(reset).not.toHaveBeenCalled();
+
+    await prisma.user.updateMany({
+      data: { createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) },
+    });
+    await demo.onApplicationBootstrap();
+    expect(reset).toHaveBeenCalledWith("datos de otro día al arrancar");
+    expect(await prisma.user.count()).toBe(2);
   });
 
   it("deja entrar con los usuarios de prueba", async () => {

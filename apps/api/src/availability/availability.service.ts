@@ -1,0 +1,139 @@
+import { Injectable, NotFoundException } from "@nestjs/common";
+import {
+  addDays,
+  dayOfWeek,
+  formatMinute,
+  todayInZone,
+  utcToZoned,
+  zonedToUtc,
+} from "../common/business-time.js";
+import { BookingStatus } from "../generated/prisma/client.js";
+import { PrismaService } from "../prisma/prisma.service.js";
+import type { Db } from "../prisma/prisma.types.js";
+import {
+  BOOKING_WINDOW_DAYS,
+  computeSlots,
+  MIN_NOTICE_MINUTES,
+} from "./slots.js";
+
+export interface AvailabilityQuery {
+  serviceId: string;
+  /** Sin profesional = "cualquiera". */
+  professionalId?: string;
+  date: string;
+}
+
+@Injectable()
+export class AvailabilityService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  /** Se reserva desde hoy hasta dentro de 30 días (hora de Lima). */
+  isBookableDate(date: string, now = new Date()) {
+    const today = todayInZone(now);
+    return date >= today && date <= addDays(today, BOOKING_WINDOW_DAYS);
+  }
+
+  /** Límites UTC de un día de Lima. */
+  dayBounds(date: string) {
+    return { start: zonedToUtc(date, 0), end: zonedToUtc(addDays(date, 1), 0) };
+  }
+
+  /**
+   * Horarios libres de un profesional en un día. Recibe `db` para poder
+   * correr dentro de la transacción que crea la reserva.
+   */
+  async slotsForProfessional(
+    db: Db,
+    professionalId: string,
+    date: string,
+    durationMinutes: number,
+    now = new Date(),
+  ) {
+    const day = this.dayBounds(date);
+    const workingHours = await db.workingHours.findMany({
+      where: { professionalId, dayOfWeek: dayOfWeek(date) },
+      select: { startMinute: true, endMinute: true },
+    });
+    if (workingHours.length === 0) return [];
+
+    const crosses = { startsAt: { lt: day.end }, endsAt: { gt: day.start } };
+    const timeOff = await db.timeOff.findMany({
+      where: { professionalId, ...crosses },
+      select: { startsAt: true, endsAt: true },
+    });
+    const bookings = await db.booking.findMany({
+      where: {
+        professionalId,
+        status: { not: BookingStatus.CANCELLED },
+        ...crosses,
+      },
+      select: { startsAt: true, endsAt: true },
+    });
+
+    return computeSlots({
+      date,
+      durationMinutes,
+      workingHours,
+      busy: [...timeOff, ...bookings].map((b) => ({
+        start: b.startsAt,
+        end: b.endsAt,
+      })),
+      notBefore: new Date(now.getTime() + MIN_NOTICE_MINUTES * 60_000),
+    });
+  }
+
+  /** Horarios de un día, con qué profesionales tienen libre cada uno. */
+  async getAvailability({
+    serviceId,
+    professionalId,
+    date,
+  }: AvailabilityQuery) {
+    const service = await this.prisma.service.findFirst({
+      where: { id: serviceId, active: true },
+      select: { id: true, durationMinutes: true },
+    });
+    if (!service) throw new NotFoundException("No encontramos ese servicio.");
+
+    const professionals = await this.prisma.professional.findMany({
+      where: { active: true, ...(professionalId && { id: professionalId }) },
+      select: { id: true },
+      orderBy: { createdAt: "asc" },
+    });
+    if (professionalId && professionals.length === 0) {
+      throw new NotFoundException("No encontramos a ese profesional.");
+    }
+
+    const byStart = new Map<number, string[]>();
+    if (this.isBookableDate(date)) {
+      for (const { id } of professionals) {
+        const slots = await this.slotsForProfessional(
+          this.prisma,
+          id,
+          date,
+          service.durationMinutes,
+        );
+        for (const slot of slots) {
+          const ids = byStart.get(slot.getTime()) ?? [];
+          ids.push(id);
+          byStart.set(slot.getTime(), ids);
+        }
+      }
+    }
+
+    return {
+      date,
+      serviceId: service.id,
+      durationMinutes: service.durationMinutes,
+      slots: [...byStart.entries()]
+        .sort(([a], [b]) => a - b)
+        .map(([time, professionalIds]) => {
+          const start = new Date(time);
+          return {
+            start: start.toISOString(),
+            time: formatMinute(utcToZoned(start).minuteOfDay),
+            professionalIds,
+          };
+        }),
+    };
+  }
+}

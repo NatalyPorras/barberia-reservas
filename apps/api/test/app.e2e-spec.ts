@@ -1,20 +1,14 @@
-import { Test, TestingModule } from "@nestjs/testing";
-import { INestApplication } from "@nestjs/common";
+import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
-import { App } from "supertest/types.js";
-import { AppModule } from "./../src/app.module.js";
+import type { App } from "supertest/types.js";
+import { createTestApp } from "./create-app.js";
 
 // Necesita la base de datos local encendida (npm run db:local).
 describe("API (e2e)", () => {
   let app: INestApplication<App>;
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+    app = await createTestApp();
   });
 
   afterAll(async () => {

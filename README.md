@@ -41,24 +41,35 @@ npm run dev        # API en http://localhost:4000 y web en http://localhost:3000
 | `npm run db:reset`        | Borra la base, aplica las migraciones y corre el seed                      |
 | `npm run db -- <comando>` | Cualquier comando de Prisma, por ejemplo `npm run db -- studio`            |
 
+## Web
+
+| Página              | Qué hay                                                                                       |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| `/`                 | Portada, servicios con precio, equipo con fotos, horario y dirección                          |
+| `/reservar`         | Reserva en 4 pasos: servicio → profesional → día y hora → datos. Solo muestra horarios libres |
+| `/cancelar/[token]` | El enlace del correo: muestra la cita y permite cancelarla                                    |
+
+La web llama a la API en `NEXT_PUBLIC_API_URL`. Si el puerto 3000 está ocupado, `npm run dev -w web -- --port 3300` y agrega ese origen a `WEB_URL` (separado por coma) para que la API lo acepte.
+
 ## API
 
 Todas las fechas de calendario son días de Lima (`AAAA-MM-DD`); los instantes van en ISO 8601. Las rutas del panel piden el token de `POST /auth/login` en la cabecera `Authorization: Bearer <token>`.
 
-| Ruta                                                        | Quién              | Qué hace                                                                      |
-| ----------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
-| `POST /auth/login` · `GET /auth/me`                         | Público · sesión   | Inicia sesión (5 intentos por minuto) y dice quién eres                       |
-| `GET /services` · `GET /professionals`                      | Público            | Lo activo; el panel puede pedir también lo inactivo (`?includeInactive=true`) |
-| `POST` · `PATCH` · `DELETE /services/:id`                   | Administración     | CRUD; borrar algo con citas lo desactiva                                      |
-| `POST` · `PATCH` · `DELETE /professionals/:id`              | Administración     | CRUD y vínculo con un usuario del panel                                       |
-| `PUT /professionals/:id/working-hours`                      | Administración     | Reemplaza el horario semanal                                                  |
-| `POST /professionals/:id/time-off` · `DELETE /time-off/:id` | Sesión (su agenda) | Días libres; avisa qué citas caen dentro                                      |
-| `GET /availability?serviceId=&professionalId=&date=`        | Público            | Horarios libres cada 15 minutos (`professionalId` vacío = cualquiera)         |
-| `POST /bookings`                                            | Público o sesión   | Reserva en una transacción; envía la confirmación                             |
-| `GET /bookings?from=&to=`                                   | Sesión (su agenda) | Agenda con datos de contacto                                                  |
-| `PATCH /bookings/:id`                                       | Sesión (su agenda) | Mover, cancelar o marcar atendida / no-show; avisa al cliente                 |
-| `GET` · `POST /bookings/cancel/:token`                      | Público            | Ver y cancelar desde el enlace del correo                                     |
-| `GET /dashboard/summary?date=`                              | Sesión             | Citas de hoy, ingreso estimado de la semana y servicio más pedido             |
+| Ruta                                                            | Quién              | Qué hace                                                                      |
+| --------------------------------------------------------------- | ------------------ | ----------------------------------------------------------------------------- |
+| `POST /auth/login` · `GET /auth/me`                             | Público · sesión   | Inicia sesión (5 intentos por minuto) y dice quién eres                       |
+| `GET /services` · `GET /professionals`                          | Público            | Lo activo; el panel puede pedir también lo inactivo (`?includeInactive=true`) |
+| `POST` · `PATCH` · `DELETE /services/:id`                       | Administración     | CRUD; borrar algo con citas lo desactiva                                      |
+| `POST` · `PATCH` · `DELETE /professionals/:id`                  | Administración     | CRUD y vínculo con un usuario del panel                                       |
+| `PUT /professionals/:id/working-hours`                          | Administración     | Reemplaza el horario semanal                                                  |
+| `POST /professionals/:id/time-off` · `DELETE /time-off/:id`     | Sesión (su agenda) | Días libres; avisa qué citas caen dentro                                      |
+| `GET /availability?serviceId=&professionalId=&date=`            | Público            | Horarios libres cada 15 minutos (`professionalId` vacío = cualquiera)         |
+| `GET /availability/days?serviceId=&professionalId=&from=&days=` | Público            | Lo mismo para varios días seguidos (hasta 14) en una sola consulta            |
+| `POST /bookings`                                                | Público o sesión   | Reserva en una transacción; envía la confirmación                             |
+| `GET /bookings?from=&to=`                                       | Sesión (su agenda) | Agenda con datos de contacto                                                  |
+| `PATCH /bookings/:id`                                           | Sesión (su agenda) | Mover, cancelar o marcar atendida / no-show; avisa al cliente                 |
+| `GET` · `POST /bookings/cancel/:token`                          | Público            | Ver y cancelar desde el enlace del correo                                     |
+| `GET /dashboard/summary?date=`                                  | Sesión             | Citas de hoy, ingreso estimado de la semana y servicio más pedido             |
 
 Un barbero (rol STAFF) solo ve y cambia su propia agenda.
 

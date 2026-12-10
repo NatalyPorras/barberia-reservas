@@ -164,6 +164,44 @@ describe("Reservas (e2e)", () => {
     ]);
   });
 
+  it("la consulta por rango da lo mismo que día por día", async () => {
+    const res = await api()
+      .get("/availability/days")
+      .query({ serviceId, professionalId, from: addDays(date, -1), days: 3 })
+      .expect(200);
+    const days = (
+      res.body as { days: { date: string; slots: { time: string }[] }[] }
+    ).days;
+    expect(days.map((d) => d.date)).toEqual([
+      addDays(date, -1),
+      date,
+      addDays(date, 1),
+    ]);
+    // Solo atiende ese día de la semana.
+    expect(days.map((d) => d.slots.length)).toEqual([0, 5, 0]);
+    expect(days[1].slots.map((s) => s.time)).toEqual(await availableTimes());
+  });
+
+  it("el rango no pasa de la ventana de reserva ni de 14 días", async () => {
+    const last = addDays(todayInZone(), 30);
+    const res = await api()
+      .get("/availability/days")
+      .query({ serviceId, from: addDays(last, -1), days: 3 })
+      .expect(200);
+    const days = (res.body as { days: { date: string; slots: unknown[] }[] })
+      .days;
+    expect(days).toHaveLength(3);
+    expect(days[2]).toEqual({ date: addDays(last, 1), slots: [] });
+
+    const tooLong = await api()
+      .get("/availability/days")
+      .query({ serviceId, from: todayInZone(), days: 15 })
+      .expect(400);
+    expect((tooLong.body as { message: string[] }).message).toEqual([
+      "days: Se pueden pedir hasta 14 días.",
+    ]);
+  });
+
   it("la base de datos rechaza un choque aunque se salte la API", async () => {
     const error = await prisma.booking
       .create({

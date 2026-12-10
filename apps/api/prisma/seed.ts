@@ -86,12 +86,14 @@ type Schedule = Partial<Record<number, [number, number][]>>;
 const TEAM: {
   key: string;
   name: string;
+  photo: string;
   bio: string;
   schedule: Schedule;
 }[] = [
   {
     key: "diego",
     name: "Diego Salazar",
+    photo: "diego-salazar",
     bio: "Fundó Filo en 2019. Especialista en degradados y cortes clásicos.",
     schedule: {
       1: [
@@ -120,6 +122,7 @@ const TEAM: {
   {
     key: "renzo",
     name: "Renzo Quispe",
+    photo: "renzo-quispe",
     bio: "Barbas y afeitado a navaja. Doce años de oficio en Barranco.",
     schedule: {
       2: [
@@ -144,6 +147,7 @@ const TEAM: {
   {
     key: "lucia",
     name: "Lucía Paredes",
+    photo: "lucia-paredes",
     bio: "Cortes modernos, texturizados y diseño con máquina.",
     schedule: {
       1: [[h(10), h(19)]],
@@ -285,6 +289,7 @@ async function main() {
       data: {
         name: member.name,
         bio: member.bio,
+        photoUrl: `/fotos/equipo/${member.photo}.jpg`,
         userId: member.key === "diego" ? diegoUser.id : undefined,
         workingHours: {
           create: Object.entries(member.schedule).flatMap(([day, ranges]) =>

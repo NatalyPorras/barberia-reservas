@@ -4,8 +4,11 @@ Sistema de citas para una barbería: el cliente reserva desde el celular en meno
 
 ## Demo
 
-- Web: _se publica en la parte 8_
-- Panel: _se publica en la parte 8_ · entra con un clic desde los botones de prueba
+- Web: https://barberia-filo-lima.vercel.app
+- Panel: https://barberia-filo-lima.vercel.app/panel/entrar · entra con un clic desde los botones de prueba
+- API: https://barberia-reservas-production-4959da7e.up.railway.app/health
+
+La API corre en el plan gratis de Railway y se duerme cuando nadie la usa: la primera carga puede tardar unos segundos.
 
 | Usuario                 | Contraseña       | Qué ve                               |
 | ----------------------- | ---------------- | ------------------------------------ |

@@ -10,6 +10,8 @@ Sistema de citas para una barbería: el cliente reserva desde el celular en meno
 
 La API corre en el plan gratis de Railway y se duerme cuando nadie la usa: la primera carga puede tardar unos segundos.
 
+Los correos salen por Resend sin dominio propio, así que solo llegan al correo de la cuenta de Resend. Si reservas con otro correo, la cita se crea igual, pero el correo no llega.
+
 | Usuario                 | Contraseña       | Qué ve                               |
 | ----------------------- | ---------------- | ------------------------------------ |
 | `admin@barberiafilo.pe` | `filo-demo-2026` | Administración: todo el panel        |

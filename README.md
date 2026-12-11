@@ -19,6 +19,12 @@ Los correos salen por Resend sin dominio propio, así que solo llegan al correo 
 
 Los datos vuelven a los de ejemplo cada madrugada (4:00, hora de Lima), así que puedes reservar, mover y cancelar sin miedo.
 
+## Video
+
+[![Video de la demo: una reserva desde el celular en 12 segundos](docs/video/portada.jpg)](docs/video/barberia-filo-demo.mp4)
+
+50 segundos, grabado en la demo publicada: una reserva desde el celular, el correo de confirmación, dos personas confirmando el mismo horario a la vez y el panel del negocio. Haz clic en la imagen para verlo.
+
 ## Capturas
 
 ![Portada en escritorio](docs/capturas/escritorio-portada.jpg)
